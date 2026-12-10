@@ -1,4 +1,11 @@
-import { Injectable, inject, signal, ChangeDetectorRef, Directive } from '@angular/core';
+import {
+  Injectable,
+  inject,
+  signal,
+  ChangeDetectorRef,
+  Directive,
+  afterNextRender,
+} from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { CanActivateFn, Router } from '@angular/router';
 import { firstValueFrom, Observable } from 'rxjs';
@@ -138,8 +145,13 @@ export interface Payment {
   paidAt: string;
 }
 export type { Session };
-@Directive()
+@Directive({ host: { '[attr.inert]': 'interactive() ? null : ""' } })
 export abstract class Screen {
+  // A newly mounted form becomes interactive after its value accessors have been attached.
+  readonly interactive = signal(false);
+  constructor() {
+    afterNextRender(() => this.interactive.set(true));
+  }
   api = inject(Api);
   auth = inject(SessionStore);
   router = inject(Router);

@@ -23,10 +23,11 @@ test('customer, officer and admin complete the fictional loan journey', async ({
   p.on('dialog', (d) => d.accept());
   await p.goto('/');
   await expect(p.getByRole('heading', { level: 1 })).toContainText('A clearer path');
-  await p.screenshot({ path: evidence('landing') });
+  await p.screenshot({ path: evidence('landing'), fullPage: true });
   await p.getByRole('link', { name: 'Get started' }).click();
   await p.getByLabel('Email').fill(email);
   await p.getByLabel('Password').fill(password);
+  await expect(p.getByLabel('Email', { exact: true })).toHaveValue(email);
   await p.getByRole('button', { name: 'Register', exact: true }).click();
   await expect(p.getByRole('status')).toContainText('Account created');
   await signIn(p, email, password);
@@ -47,6 +48,7 @@ test('customer, officer and admin complete the fictional loan journey', async ({
     await p.getByLabel(name, { exact: true }).fill(value);
   await p.getByRole('button', { name: 'Save profile' }).click();
   await expect(p.getByRole('status')).toContainText('Profile saved');
+  await p.screenshot({ path: evidence('customer-profile'), fullPage: true });
   await p.getByRole('link', { name: 'Catalogue', exact: true }).click();
   await p.locator('article').filter({ hasText: 'Everyday Personal' }).getByRole('link').click();
   await p.getByLabel('Principal (₹)').fill('30000');
@@ -60,6 +62,7 @@ test('customer, officer and admin complete the fictional loan journey', async ({
   await p.getByRole('button', { name: 'Sign out' }).click();
   await signIn(p, 'officer@example.test', env['OFFICER_PASSWORD']);
   await p.getByRole('link', { name: 'Open applications' }).click();
+  await p.screenshot({ path: evidence('officer-queue'), fullPage: true });
   await p.locator('a[href="' + path + '"]').click();
   await p.getByRole('button', { name: 'Start review' }).click();
   await p.getByLabel('Decision remarks').fill('Illustrative terms reviewed.');
@@ -91,11 +94,17 @@ test('catalogue remains usable on a narrow viewport', async ({ page }) => {
 });
 
 test('Grafana renders its provisioned dashboard against live Prometheus', async ({ page }) => {
-  const response=await page.request.post('http://127.0.0.1:3000/login',{data:{user:'admin',password:env['GRAFANA_PASSWORD']}});
+  const response = await page.request.post('http://127.0.0.1:3000/login', {
+    data: { user: 'admin', password: env['GRAFANA_PASSWORD'] },
+  });
   expect(response.ok()).toBeTruthy();
-  await page.goto('http://127.0.0.1:3000/d/loanflow/loanflow-operations?orgId=1&from=now-15m&to=now&kiosk');
-  await expect(page.getByText('Discovery and service availability',{exact:true})).toBeVisible();
-  await expect(page.locator('canvas').first()).toBeVisible({timeout:20000});
-  await expect(page.getByText('loan-product-service',{exact:true}).first()).toBeVisible({timeout:20000});
-  await page.screenshot({path:evidence('grafana'),fullPage:true});
+  await page.goto(
+    'http://127.0.0.1:3000/d/loanflow/loanflow-operations?orgId=1&from=now-15m&to=now&kiosk',
+  );
+  await expect(page.getByText('Discovery and service availability', { exact: true })).toBeVisible();
+  await expect(page.locator('canvas').first()).toBeVisible({ timeout: 20000 });
+  await expect(page.getByText('loan-product-service', { exact: true }).first()).toBeVisible({
+    timeout: 20000,
+  });
+  await page.screenshot({ path: evidence('grafana'), fullPage: true });
 });
