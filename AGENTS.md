@@ -1,0 +1,4 @@
+# LoanFlow project instructions
+Build for Java 21, Spring MVC/JPA and Angular 21. Keep one Eureka registry, one reactive gateway and five business services. Route explicitly by discovery name. Make synchronous business calls through OpenFeign and Spring Cloud LoadBalancer. Keep configuration in application.properties.
+Each business service owns a MySQL database and restricted database user. Never query another service's tables. Use local transactions, immutable application snapshots, idempotent activation and idempotent full-installment payments. Keep internal paths off the gateway. Derive identity from a verified JWT. Financial values use decimal arithmetic.
+Keep the original handbook, signing keys, credentials and local data out of Git. Provide only fictional records. Keep design and evidence in documents/. Record only observed verification outcomes. Preserve volumes. Never push without explicit approval.

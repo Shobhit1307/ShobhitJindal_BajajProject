@@ -1,0 +1,2 @@
+# Database ownership
+Auth owns users. Customer owns customers with a unique user reference. Product owns loan_products with a persistent reservation flag. Application owns loan_applications and their status history. Servicing owns loan_accounts with a unique application reference, installments and payments. Local child rows have foreign keys. Cross-service references are logical. Application terms and income are frozen at submission. Principal and interest use DECIMAL. Only the owning service updates its schema.
