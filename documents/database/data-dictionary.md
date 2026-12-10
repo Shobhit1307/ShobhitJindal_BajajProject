@@ -144,3 +144,7 @@ Integrity rules: `FOREIGN KEY(loan_id) REFERENCES loan_accounts(id), UNIQUE(loan
 | paid_at | DATETIME(6) | yes |
 
 Integrity rules: `FOREIGN KEY(loan_id) REFERENCES loan_accounts(id), FOREIGN KEY(loan_id, installment_id) REFERENCES installments(loan_id, id), UNIQUE(installment_id), UNIQUE(reference), UNIQUE(loan_id, request_key)`.
+
+## Field semantics
+Surrogate id identifies a single row in its owning service. user_id is the signed Auth subject. customer_id, product_id and application_id in downstream services refer to upstream records without cross-schema foreign keys. account_id on an application is populated only after activation confirmation. reviewer_id identifies the officer who recorded the decision; actor_id identifies the author of a history entry. created_at, updated_at and paid_at use UTC. opened_on and due_date follow the India calendar.
+monthly_income, amount, outstanding, emi, principal_part and interest_part are illustrative rupee values. annual_interest_rate is an annual percentage, not a fraction. reserved permanently disables product deletion. A payment request_key is unique within one loan. reference identifies a simulated receipt. Installment numbers start at 1, paid records are immutable, and an unpaid row becomes overdue only after its due date.

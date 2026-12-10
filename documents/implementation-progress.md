@@ -1,2 +1,4 @@
-# Progress
-Handbook reviewed, architecture and contracts defined. Implementation and runtime verification underway.
+# Implementation and handoff
+The five business services, Eureka, reactive gateway, Angular portals, five MySQL databases, Docker stack and monitoring are implemented. The verified application revision is `038a998`. It fixes discovery readiness and form initialization. Nginx resolves the gateway through Docker DNS after restart.
+A fresh local clone built and ran all eleven containers with independent credentials and volumes. The loan journey passed through payment and closure. The original local stack has the fictional Mira Demo profile, a personal loan and an education application ready for review. Private sign-in details are in .local/demo-accounts.txt.
+See the [execution report](testing/test-execution-report.md) for automated results, measured outcomes and untested environments. The [screenshots](screenshots/README.md) and [demo guide](demo-guide.md) support participant review. The remaining submission actions are personal UI acceptance, explicit approval for the GitHub push and a fresh remote-clone check after publishing.

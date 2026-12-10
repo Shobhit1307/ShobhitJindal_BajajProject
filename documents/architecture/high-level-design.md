@@ -1,3 +1,6 @@
 # System design
 Angular calls five public route groups through Nginx or the Angular development proxy. The gateway validates bearer tokens and selects an instance using Eureka and Spring Cloud LoadBalancer. Each domain service validates authorization and uses only its own MySQL schema. Eureka supplies addresses and never forwards domain requests.
 The application service calls customer for profile lookup, product for locked terms reservation, and servicing for idempotent account activation. The pending decision commits before the activation call. Officers retry uncertain outcomes with the same application ID. Servicing serializes payments per account and stores unique installment and request references.
+
+## Startup and discovery
+The gateway health indicator requires five domain targets in its discovery view. Application health requires customer, product and servicing instances. Clients refresh the registry every five seconds. The local registry serves the current read/write cache, and the second LoadBalancer cache is disabled. These checks reduce the interval in which a process can accept traffic before discovering a required dependency. A subsequent outage can still surface as a controlled remote failure.

@@ -1,0 +1,25 @@
+# Test execution report
+Executed on macOS ARM64 with Java 21, Angular 21 and Docker Desktop. All customer information, payments and receipts in the evidence are fictional.
+
+| Verification | Observed result | Reproduce |
+|---|---|---|
+| Java build and unit tests | Seven runnable modules packaged. Eleven JUnit tests passed with zero failures, errors or skips. | ./mvnw -B -ntp package |
+| Angular | Production compilation succeeded. Four Vitest tests passed. | npm run build and npm test -- --watch=false in frontend/angular-app |
+| Gateway and API | Five public route groups resolved through Eureka. The 32-request Postman collection passed all 32 status assertions using Newman 6.2.1. | Import the collection and set both local staff password variables. |
+| Domain integration | Registration, profile validation, catalogue CRUD, reserved deletion protection, transitions, ownership, full repayment and concurrent payment replay passed against MySQL. | python3 scripts/verify.py |
+| Activation recovery | Stopping servicing caused HTTP 202. After restart an officer retry confirmed exactly one account. History contained one pending and one approved event. | python3 scripts/verify.py --recovery |
+| Local atomicity | A scoped database failure during the second installment rolled back account creation. Subsequent activation and two parallel replays returned one account and three installments. | python3 scripts/verify-transactions.py |
+| Persistence and isolation | The original login, three payments, payment reference and zero outstanding balance survived a complete stack restart. Eight InnoDB tables, five restricted database grants, zero inconsistent balances. | Restart and run scripts/verify.py --persistence, then scripts/check-database.sh |
+| Browser | A Chrome customer registered, completed a profile, obtained a quote, submitted a case, approved it as an officer, then paid as the customer. Admin catalogue and mobile layout were checked. | frontend/angular-app/e2e/journey.spec.ts and the screenshots directory |
+| Monitoring | All seven Prometheus targets UP. Seven Grafana queries returned successfully. Verified real dashboard canvas and service legend in Chrome. | python3 scripts/monitoring-check.py and Grafana screenshot |
+| Demo accounts | Seed executed twice. Existing demo records were preserved. Password file has owner-only permissions and is ignored by Git. | python3 scripts/seed-demo.py |
+
+The first restart uncovered an Nginx cached address and a 502 from the portal. Nginx now refreshes Docker DNS. A cold-start check also exposed a 503 before Feign discovery warmed up; the gateway and application health indicators now check their required targets. Fast automated form entry exposed a registration initialization race. The final handoff records the targeted regression results below.
+
+The submission has not been pushed to GitHub. Verification of a remote clone follows explicit push approval. The original handbook, credentials and raw local test data are excluded from the repository.
+
+After the form fix, the affected three-role Chrome workflow passed in 6.9 seconds, including an assertion that the first email entry remained intact. The saved profile, queue, approved case and payment receipt are included in the screenshot inventory. The mobile and live Grafana checks were already passing.
+
+**Clean local checkout passed.** Commit `038a998` was cloned with no working-tree files copied. The clone generated its own RSA keys and credentials and started all eleven Compose components on separate loopback ports and fresh volumes. The API runner verified the complete repayment journey and the portal proxy returned the catalogue. The isolated containers were stopped afterwards. The original demo stack remains available. The final documentation and screenshot-only handoff follows this application revision.
+
+The host-side Maven build, npm build and tests were exercised. The optional all-host seven-JVM launch sequence and AMD64 deployment were not separately exercised. The verified reviewer path is Docker Compose on ARM64.
