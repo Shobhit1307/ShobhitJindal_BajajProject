@@ -89,3 +89,13 @@ test('catalogue remains usable on a narrow viewport', async ({ page }) => {
   );
   await page.screenshot({ path: evidence('mobile-catalogue'), fullPage: true });
 });
+
+test('Grafana renders its provisioned dashboard against live Prometheus', async ({ page }) => {
+  const response=await page.request.post('http://127.0.0.1:3000/login',{data:{user:'admin',password:env['GRAFANA_PASSWORD']}});
+  expect(response.ok()).toBeTruthy();
+  await page.goto('http://127.0.0.1:3000/d/loanflow/loanflow-operations?orgId=1&from=now-15m&to=now&kiosk');
+  await expect(page.getByText('Discovery and service availability',{exact:true})).toBeVisible();
+  await expect(page.locator('canvas').first()).toBeVisible({timeout:20000});
+  await expect(page.getByText('loan-product-service',{exact:true}).first()).toBeVisible({timeout:20000});
+  await page.screenshot({path:evidence('grafana'),fullPage:true});
+});

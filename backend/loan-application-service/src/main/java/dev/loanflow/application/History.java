@@ -1,17 +1,19 @@
 package dev.loanflow.application;
 
-import java.time.*;
-import java.math.*;
 import jakarta.persistence.*;
+import java.math.*;
+import java.time.*;
 
 @Entity
-@Table(name="application_status_history")
+@Table(name = "application_status_history")
 class History {
-    @Id @GeneratedValue(strategy = GenerationType.IDENTITY)
-    Long id;
-    Long applicationId;
-    String status;
-    Long actorId;
-    String remarks;
-    LocalDateTime createdAt;
+  @Id
+  @GeneratedValue(strategy = GenerationType.IDENTITY)
+  Long id;
+
+  Long applicationId;
+  String status;
+  Long actorId;
+  String remarks;
+  LocalDateTime createdAt;
 }
