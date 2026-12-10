@@ -17,3 +17,8 @@ coverage/
 .angular/
 *.log
 *.tmp
+
+__pycache__/
+*.pyc
+
+.vscode/

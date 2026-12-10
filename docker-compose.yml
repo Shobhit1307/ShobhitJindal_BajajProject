@@ -1,0 +1,204 @@
+name: loanflow
+services:
+  mysql:
+    image: mysql:8.4
+    environment:
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD:?Run scripts/setup.sh}
+      AUTH_DB_PASSWORD: ${AUTH_DB_PASSWORD:?Run scripts/setup.sh}
+      CUSTOMER_DB_PASSWORD: ${CUSTOMER_DB_PASSWORD:?Run scripts/setup.sh}
+      PRODUCT_DB_PASSWORD: ${PRODUCT_DB_PASSWORD:?Run scripts/setup.sh}
+      APPLICATION_DB_PASSWORD: ${APPLICATION_DB_PASSWORD:?Run scripts/setup.sh}
+      SERVICING_DB_PASSWORD: ${SERVICING_DB_PASSWORD:?Run scripts/setup.sh}
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./database/init/01-users.sh:/docker-entrypoint-initdb.d/01-users.sh:ro
+      - ./database/schema.sql:/docker-entrypoint-initdb.d/02-schema.sql:ro
+      - ./database/sample-data.sql:/docker-entrypoint-initdb.d/03-sample-data.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=$$MYSQL_ROOT_PASSWORD mysql -h127.0.0.1 -uroot -e 'SELECT 1 FROM loanflow_product_db.loan_products LIMIT 1'"]
+      interval: 10s
+      timeout: 5s
+      retries: 20
+  service-registry:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        SERVICE: service-registry
+    environment:
+      EUREKA_URL: http://service-registry:8761/eureka/
+    ports: ["127.0.0.1:8761:8761"]
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8761/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+  api-gateway:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        SERVICE: api-gateway
+    environment:
+      EUREKA_URL: http://service-registry:8761/eureka/
+      JWT_PUBLIC_KEY: file:/keys/public.pem
+    volumes:
+      - ./.local/keys/public.pem:/keys/public.pem:ro
+    ports: ["127.0.0.1:8080:8080"]
+    depends_on:
+      service-registry: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+  auth-service:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        SERVICE: auth-service
+    environment:
+      EUREKA_URL: http://service-registry:8761/eureka/
+      JWT_PUBLIC_KEY: file:/keys/public.pem
+      MYSQL_HOST: mysql
+      DB_PASSWORD: ${AUTH_DB_PASSWORD}
+      JWT_PRIVATE_KEY: file:/keys/private.pem
+      ADMIN_PASSWORD: ${ADMIN_PASSWORD}
+      OFFICER_PASSWORD: ${OFFICER_PASSWORD}
+    volumes:
+      - ./.local/keys/public.pem:/keys/public.pem:ro
+      - ./.local/keys/private.pem:/keys/private.pem:ro
+    depends_on:
+      service-registry: {condition: service_healthy}
+      mysql: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8081/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+  customer-service:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        SERVICE: customer-service
+    environment:
+      EUREKA_URL: http://service-registry:8761/eureka/
+      JWT_PUBLIC_KEY: file:/keys/public.pem
+      MYSQL_HOST: mysql
+      DB_PASSWORD: ${CUSTOMER_DB_PASSWORD}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+    volumes:
+      - ./.local/keys/public.pem:/keys/public.pem:ro
+    depends_on:
+      service-registry: {condition: service_healthy}
+      mysql: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8082/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+  loan-product-service:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        SERVICE: loan-product-service
+    environment:
+      EUREKA_URL: http://service-registry:8761/eureka/
+      JWT_PUBLIC_KEY: file:/keys/public.pem
+      MYSQL_HOST: mysql
+      DB_PASSWORD: ${PRODUCT_DB_PASSWORD}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+    volumes:
+      - ./.local/keys/public.pem:/keys/public.pem:ro
+    depends_on:
+      service-registry: {condition: service_healthy}
+      mysql: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8083/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+  loan-application-service:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        SERVICE: loan-application-service
+    environment:
+      EUREKA_URL: http://service-registry:8761/eureka/
+      JWT_PUBLIC_KEY: file:/keys/public.pem
+      MYSQL_HOST: mysql
+      DB_PASSWORD: ${APPLICATION_DB_PASSWORD}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+    volumes:
+      - ./.local/keys/public.pem:/keys/public.pem:ro
+    depends_on:
+      service-registry: {condition: service_healthy}
+      mysql: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8084/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+  loan-servicing-service:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      args:
+        SERVICE: loan-servicing-service
+    environment:
+      EUREKA_URL: http://service-registry:8761/eureka/
+      JWT_PUBLIC_KEY: file:/keys/public.pem
+      MYSQL_HOST: mysql
+      DB_PASSWORD: ${SERVICING_DB_PASSWORD}
+      INTERNAL_TOKEN: ${INTERNAL_TOKEN}
+    volumes:
+      - ./.local/keys/public.pem:/keys/public.pem:ro
+    depends_on:
+      service-registry: {condition: service_healthy}
+      mysql: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8085/actuator/health"]
+      interval: 15s
+      timeout: 5s
+      retries: 20
+      start_period: 45s
+  portal:
+    build: ./frontend/angular-app
+    ports: ["127.0.0.1:4200:80"]
+    depends_on:
+      api-gateway: {condition: service_healthy}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1/"]
+      interval: 20s
+      timeout: 4s
+      retries: 5
+  prometheus:
+    image: prom/prometheus:v3.5.0
+    ports: ["127.0.0.1:9090:9090"]
+    volumes:
+      - ./monitoring/prometheus/prometheus.yml:/etc/prometheus/prometheus.yml:ro
+      - prometheus-data:/prometheus
+  grafana:
+    image: grafana/grafana:12.1.1
+    ports: ["127.0.0.1:3000:3000"]
+    environment:
+      GF_SECURITY_ADMIN_PASSWORD: ${GRAFANA_PASSWORD}
+      GF_USERS_ALLOW_SIGN_UP: "false"
+    volumes:
+      - grafana-data:/var/lib/grafana
+      - ./monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./monitoring/grafana/dashboards:/var/lib/grafana/dashboards:ro
+volumes:
+  mysql-data:
+  prometheus-data:
+  grafana-data:

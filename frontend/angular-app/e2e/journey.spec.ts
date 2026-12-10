@@ -1,0 +1,91 @@
+import { test, expect, Page } from '@playwright/test';
+import { randomBytes } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
+const root = resolve('../..');
+const env = Object.fromEntries(
+  readFileSync(resolve(root, '.env'), 'utf8')
+    .trim()
+    .split('\n')
+    .map((l) => l.split('=')),
+);
+const evidence = (name: string) => resolve(root, 'documents/screenshots', name + '.png');
+async function signIn(p: Page, email: string, password: string) {
+  await p.goto('/login');
+  await p.getByLabel('Email').fill(email);
+  await p.getByLabel('Password').fill(password);
+  await p.getByRole('button', { name: 'Sign in', exact: true }).click();
+  await expect(p).toHaveURL(/dashboard/);
+}
+test('customer, officer and admin complete the fictional loan journey', async ({ page: p }) => {
+  const password = randomBytes(12).toString('hex'),
+    email = 'browser-' + randomBytes(5).toString('hex') + '@example.test';
+  p.on('dialog', (d) => d.accept());
+  await p.goto('/');
+  await expect(p.getByRole('heading', { level: 1 })).toContainText('A clearer path');
+  await p.screenshot({ path: evidence('landing') });
+  await p.getByRole('link', { name: 'Get started' }).click();
+  await p.getByLabel('Email').fill(email);
+  await p.getByLabel('Password').fill(password);
+  await p.getByRole('button', { name: 'Register', exact: true }).click();
+  await expect(p.getByRole('status')).toContainText('Account created');
+  await signIn(p, email, password);
+  await p.getByRole('link', { name: 'Profile', exact: true }).click();
+  const profile = {
+    'First name': 'Mira',
+    'Last name': 'Example',
+    'Date of birth': '1996-03-12',
+    Phone: '9000011111',
+    Address: '12 Fictional Street',
+    City: 'Demo City',
+    State: 'Demo State',
+    'Postal code': '400001',
+    'Employment type': 'Salaried',
+    'Monthly income (₹)': '80000',
+  };
+  for (const [name, value] of Object.entries(profile))
+    await p.getByLabel(name, { exact: true }).fill(value);
+  await p.getByRole('button', { name: 'Save profile' }).click();
+  await expect(p.getByRole('status')).toContainText('Profile saved');
+  await p.getByRole('link', { name: 'Catalogue', exact: true }).click();
+  await p.locator('article').filter({ hasText: 'Everyday Personal' }).getByRole('link').click();
+  await p.getByLabel('Principal (₹)').fill('30000');
+  await p.getByLabel('Tenure (months)').fill('3');
+  await p.getByRole('button', { name: 'Calculate estimate' }).click();
+  await expect(p.getByText('Estimated monthly installment.', { exact: false })).toBeVisible();
+  await p.screenshot({ path: evidence('product-quote') });
+  await p.getByRole('button', { name: 'Submit application' }).click();
+  await expect(p.getByRole('heading', { name: /Case #/ })).toBeVisible();
+  const path = new URL(p.url()).pathname;
+  await p.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(p, 'officer@example.test', env['OFFICER_PASSWORD']);
+  await p.getByRole('link', { name: 'Open applications' }).click();
+  await p.locator('a[href="' + path + '"]').click();
+  await p.getByRole('button', { name: 'Start review' }).click();
+  await p.getByLabel('Decision remarks').fill('Illustrative terms reviewed.');
+  await p.getByRole('button', { name: 'Approve application' }).click();
+  await expect(p.locator('.badge')).toHaveText('approved');
+  await p.screenshot({ path: evidence('officer-decision') });
+  await p.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(p, email, password);
+  await p.getByRole('link', { name: 'Loans', exact: true }).click();
+  await p.getByRole('link', { name: 'View schedule' }).click();
+  await p.getByRole('button', { name: /Simulate payment/ }).click();
+  await expect(p.getByText('Simulated payment recorded.')).toBeVisible();
+  await expect(p.getByRole('cell', { name: 'paid', exact: true })).toBeVisible();
+  await p.screenshot({ path: evidence('repayment'), fullPage: true });
+  await p.getByRole('button', { name: 'Sign out' }).click();
+  await signIn(p, 'admin@example.test', env['ADMIN_PASSWORD']);
+  await p.getByRole('link', { name: 'Products', exact: true }).click();
+  await expect(p.getByRole('cell', { name: 'Everyday Personal' })).toBeVisible();
+  await p.screenshot({ path: evidence('admin-products'), fullPage: true });
+});
+test('catalogue remains usable on a narrow viewport', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto('/products');
+  await expect(page.getByRole('heading', { name: 'Learning Forward' })).toBeVisible();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)).toBe(
+    true,
+  );
+  await page.screenshot({ path: evidence('mobile-catalogue'), fullPage: true });
+});

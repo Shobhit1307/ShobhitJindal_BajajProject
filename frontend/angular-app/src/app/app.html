@@ -1,0 +1,26 @@
+<header>
+  <div class="top">
+    <a routerLink="/" class="brand"><span class="mark" aria-hidden="true">↗</span>LoanFlow</a>
+    <nav aria-label="Main navigation">
+      <a routerLink="/products" routerLinkActive="selected">Catalogue</a>
+      @if (auth.session(); as s) {
+        <a routerLink="/dashboard" routerLinkActive="selected">Overview</a
+        ><a routerLink="/applications" routerLinkActive="selected">Applications</a>
+        @if (s.role === 'CUSTOMER') {
+          <a routerLink="/profile">Profile</a><a routerLink="/loans">Loans</a>
+        }
+        @if (s.role === 'ADMIN') {
+          <a routerLink="/manage">Products</a><a routerLink="/customers">Customers</a>
+        }
+        <button class="plain" (click)="logout()">Sign out</button>
+      } @else {
+        <a routerLink="/login">Sign in</a
+        ><a class="button compact" routerLink="/register">Get started</a>
+      }
+    </nav>
+  </div>
+</header>
+<main><router-outlet /></main>
+<footer>
+  <b>LoanFlow</b><span>Individual training project · Fictional products · Simulated payments</span>
+</footer>

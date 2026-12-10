@@ -1,0 +1,20 @@
+global:
+  scrape_interval: 10s
+scrape_configs:
+  - job_name: loanflow
+    metrics_path: /actuator/prometheus
+    static_configs:
+      - targets: ["service-registry:8761"]
+        labels: {service: "service-registry"}
+      - targets: ["api-gateway:8080"]
+        labels: {service: "api-gateway"}
+      - targets: ["auth-service:8081"]
+        labels: {service: "auth-service"}
+      - targets: ["customer-service:8082"]
+        labels: {service: "customer-service"}
+      - targets: ["loan-product-service:8083"]
+        labels: {service: "loan-product-service"}
+      - targets: ["loan-application-service:8084"]
+        labels: {service: "loan-application-service"}
+      - targets: ["loan-servicing-service:8085"]
+        labels: {service: "loan-servicing-service"}
