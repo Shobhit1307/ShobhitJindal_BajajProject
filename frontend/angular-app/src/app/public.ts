@@ -54,21 +54,28 @@ export class Home {}
     <p>
       {{
         register
-          ? 'Register as a customer using fictional details.'
+          ? 'Create your customer account, then complete your profile.'
           : 'Sign in to your role-based workspace.'
       }}
     </p>
     <form [formGroup]="form" (ngSubmit)="submit()">
-      <label>Email<input type="email" autocomplete="username" formControlName="email" /></label
-      ><label
-        >Password<input
-          type="password"
-          [autocomplete]="register ? 'new-password' : 'current-password'"
-          formControlName="password" /></label
-      ><small>Use 10–72 characters.</small>
-      <button [disabled]="form.invalid || busy">
-        {{ busy ? 'Please wait…' : register ? 'Register' : 'Sign in' }}
-      </button>
+      <fieldset disabled [disabled]="!interactive()" class="form-fields">
+        <small>* Required fields</small>
+        <label
+          ><span>Email<i class="required-mark" aria-hidden="true"></i></span
+          ><input required type="email" autocomplete="username" formControlName="email" /></label
+        ><label
+          ><span>Password<i class="required-mark" aria-hidden="true"></i></span
+          ><input
+            required
+            type="password"
+            [autocomplete]="register ? 'new-password' : 'current-password'"
+            formControlName="password" /></label
+        ><small>Use 10–72 characters.</small>
+        <button [disabled]="form.invalid || busy">
+          {{ busy ? 'Please wait…' : register ? 'Register' : 'Sign in' }}
+        </button>
+      </fieldset>
     </form>
     <p role="alert">{{ error }}</p>
     <p role="status">{{ notice }}</p>
@@ -84,18 +91,17 @@ export class Access extends Screen {
     password: ['', [V.required, V.minLength(10), V.maxLength(72)]],
   });
   submit() {
-    if (this.form.invalid) return;
-    const b = this.form.getRawValue();
-    if (this.register)
-      this.run(this.api.post('/auth/register', b), () => {
-        this.notice = 'Account created. Sign in to complete your profile.';
-        this.form.reset();
-      });
-    else
-      this.run(this.api.post<Session>('/auth/login', b), (s) => {
-        this.auth.save(s);
-        this.router.navigateByUrl('/dashboard');
-      });
+    if (this.form.invalid || this.busy) return;
+    this.run(
+      this.api.post<Session>(
+        this.register ? '/auth/register' : '/auth/login',
+        this.form.getRawValue(),
+      ),
+      (session) => {
+        this.auth.save(session);
+        this.router.navigateByUrl(this.register ? '/profile' : '/dashboard');
+      },
+    );
   }
 }
 @Component({
@@ -169,8 +175,12 @@ export class Catalogue extends Screen {
         <section class="formcard">
           <h2>Estimate your EMI</h2>
           <form [formGroup]="form" (ngSubmit)="quote()">
-            <label>Principal (₹)<input type="number" formControlName="amount" /></label
-            ><label>Tenure (months)<input type="number" formControlName="tenure" /></label
+            <label
+              ><span>Principal (₹)<i class="required-mark" aria-hidden="true"></i></span
+              ><input required type="number" formControlName="amount" /></label
+            ><label
+              ><span>Tenure (months)<i class="required-mark" aria-hidden="true"></i></span
+              ><input required type="number" formControlName="tenure" /></label
             ><button [disabled]="form.invalid || busy">Calculate estimate</button>
           </form>
           @if (emi !== null) {

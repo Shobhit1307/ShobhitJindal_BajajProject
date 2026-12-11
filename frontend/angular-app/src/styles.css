@@ -325,3 +325,16 @@ footer {
     padding: 8px;
   }
 }
+
+.required-mark::after {
+  content: ' *';
+  color: #9a392b;
+  font-style: normal;
+}
+fieldset.form-fields {
+  display: contents;
+}
+.badge.attention {
+  background: #fff0df;
+  color: #794006;
+}

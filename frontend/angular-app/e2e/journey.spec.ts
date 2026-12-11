@@ -29,9 +29,14 @@ test('customer, officer and admin complete the fictional loan journey', async ({
   await p.getByLabel('Password').fill(password);
   await expect(p.getByLabel('Email', { exact: true })).toHaveValue(email);
   await p.getByRole('button', { name: 'Register', exact: true }).click();
-  await expect(p.getByRole('status')).toContainText('Account created');
-  await signIn(p, email, password);
-  await p.getByRole('link', { name: 'Profile', exact: true }).click();
+  await expect(p).toHaveURL(/profile$/);
+  await expect(p.getByRole('heading', { name: 'Complete your profile' })).toBeVisible();
+  await expect(p.getByRole('button', { name: 'Save profile' })).toBeDisabled();
+  await p.goto('/applications');
+  await expect(p).toHaveURL(/profile$/);
+  await expect(p.getByLabel('Employment type')).toBeEnabled();
+  await expect(p.locator('form [required]')).toHaveCount(10);
+  await expect(p.getByRole('alert')).toBeEmpty();
   const profile = {
     'First name': 'Mira',
     'Last name': 'Example',
@@ -41,15 +46,17 @@ test('customer, officer and admin complete the fictional loan journey', async ({
     City: 'Demo City',
     State: 'Demo State',
     'Postal code': '400001',
-    'Employment type': 'Salaried',
     'Monthly income (₹)': '80000',
   };
   for (const [name, value] of Object.entries(profile))
     await p.getByLabel(name, { exact: true }).fill(value);
+  await p.getByLabel('Employment type').selectOption('Full-time');
   await p.getByRole('button', { name: 'Save profile' }).click();
   await expect(p.getByRole('status')).toContainText('Profile saved');
   await p.screenshot({ path: evidence('customer-profile'), fullPage: true });
-  await p.getByRole('link', { name: 'Catalogue', exact: true }).click();
+  await p.reload();
+  await expect(p.getByLabel('Employment type')).toHaveValue('Full-time');
+  await p.getByRole('link', { name: 'Continue to catalogue' }).click();
   await p.locator('article').filter({ hasText: 'Everyday Personal' }).getByRole('link').click();
   await p.getByLabel('Principal (₹)').fill('30000');
   await p.getByLabel('Tenure (months)').fill('3');
@@ -107,4 +114,36 @@ test('Grafana renders its provisioned dashboard against live Prometheus', async 
     timeout: 20000,
   });
   await page.screenshot({ path: evidence('grafana'), fullPage: true });
+});
+
+test('administrator sees current monitoring and other roles cannot access it', async ({
+  page,
+  request,
+}) => {
+  const endpoint = '/api/v1/admin/monitoring';
+  expect((await request.get(endpoint)).status()).toBe(401);
+  const reg = await request.post('/api/v1/auth/register', {
+    data: {
+      email: 'health-' + randomBytes(5).toString('hex') + '@example.test',
+      password: randomBytes(12).toString('hex'),
+    },
+  });
+  expect(reg.status()).toBe(201);
+  const customer = await reg.json();
+  const login = await request.post('/api/v1/auth/login', {
+    data: { email: 'officer@example.test', password: env['OFFICER_PASSWORD'] },
+  });
+  for (const token of [customer.accessToken, (await login.json()).accessToken]) {
+    expect(
+      (await request.get(endpoint, { headers: { Authorization: 'Bearer ' + token } })).status(),
+    ).toBe(403);
+  }
+  await signIn(page, 'admin@example.test', env['ADMIN_PASSWORD']);
+  await page.getByRole('link', { name: 'Admin profile' }).click();
+  await expect(page.getByRole('heading', { name: '7 of 7 targets up' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: 'Available', exact: true })).toBeVisible();
+  const refresh = page.waitForResponse((r) => r.url().endsWith(endpoint));
+  await page.getByRole('button', { name: 'Refresh status' }).click();
+  expect((await refresh).status()).toBe(200);
+  await expect(page.getByRole('cell', { name: 'UP', exact: true })).toHaveCount(7);
 });

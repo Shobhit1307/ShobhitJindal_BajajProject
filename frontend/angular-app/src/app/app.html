@@ -11,7 +11,7 @@
         }
         @if (s.role === 'ADMIN') {
           <a routerLink="/manage">Products</a><a routerLink="/customers">Customers</a>
-          <a routerLink="/officers">Officers</a>
+          <a routerLink="/officers">Officers</a><a routerLink="/admin/profile">Admin profile</a>
         }
         <button class="plain" (click)="logout()">Sign out</button>
       } @else {

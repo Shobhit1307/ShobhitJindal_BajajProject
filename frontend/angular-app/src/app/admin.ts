@@ -42,12 +42,17 @@ import { Product, Screen } from './api';
     <section class="formcard">
       <h2>{{ editing ? 'Edit product' : 'Create product' }}</h2>
       <form [formGroup]="form" (ngSubmit)="save()">
+        <small>* Required fields</small>
         <div class="formgrid">
           @for (f of fields; track f.key) {
-            <label>{{ f.label }}<input [type]="f.kind" [formControlName]="f.key" /></label>
+            <label
+              ><span>{{ f.label }}<i class="required-mark" aria-hidden="true"></i></span
+              ><input required [type]="f.kind" [formControlName]="f.key"
+            /></label>
           }
           <label
-            >Category<select formControlName="category">
+            ><span>Category<i class="required-mark" aria-hidden="true"></i></span
+            ><select required formControlName="category">
               <option>Personal Loan</option>
               <option>Education Loan</option>
               <option>Home Improvement Loan</option>
@@ -179,15 +184,15 @@ export class Customers extends Screen {
     <p>The officer will use this email and password to sign in and review applications.</p>
     <form class="formcard narrow" [formGroup]="form" (ngSubmit)="create()">
       <fieldset disabled [disabled]="!interactive()" style="display: contents">
-        <label
-          >Officer email<input
-            type="email"
-            formControlName="email"
-            autocomplete="off"
-            maxlength="254"
+        <small>* Required fields</small
+        ><label
+          ><span>Officer email<i class="required-mark" aria-hidden="true"></i></span
+          ><input required type="email" formControlName="email" autocomplete="off" maxlength="254"
         /></label>
         <label
-          >Password<input
+          ><span>Password<i class="required-mark" aria-hidden="true"></i></span
+          ><input
+            required
             type="password"
             formControlName="password"
             autocomplete="new-password"
@@ -195,7 +200,9 @@ export class Customers extends Screen {
         /></label>
         <small>Use 10–72 characters, up to 72 UTF-8 bytes.</small>
         <label
-          >Confirm password<input
+          ><span>Confirm password<i class="required-mark" aria-hidden="true"></i></span
+          ><input
+            required
             type="password"
             formControlName="confirmation"
             autocomplete="new-password"

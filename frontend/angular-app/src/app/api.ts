@@ -8,7 +8,7 @@ import {
 } from '@angular/core';
 import { HttpClient, HttpErrorResponse, HttpInterceptorFn } from '@angular/common/http';
 import { CanActivateFn, Router } from '@angular/router';
-import { firstValueFrom, Observable } from 'rxjs';
+import { firstValueFrom, Observable, map, catchError, of } from 'rxjs';
 
 type Role = 'CUSTOMER' | 'LOAN_OFFICER' | 'ADMIN';
 interface Session {
@@ -73,6 +73,20 @@ export class Api {
     return this.http.delete(base() + path);
   }
 }
+// The customer service is authoritative across reloads and other tabs.
+export const profileGuard: CanActivateFn = () => {
+  const session = inject(SessionStore).session();
+  if (session?.role !== 'CUSTOMER') return true;
+  const router = inject(Router);
+  return inject(Api)
+    .get<Profile>('/customers/me')
+    .pipe(
+      map(() => true),
+      catchError((err: HttpErrorResponse) =>
+        of(router.createUrlTree([err.status === 401 ? '/login' : '/profile'])),
+      ),
+    );
+};
 export interface Product {
   id: number;
   productCode: string;

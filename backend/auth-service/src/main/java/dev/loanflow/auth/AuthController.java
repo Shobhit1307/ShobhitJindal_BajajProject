@@ -20,7 +20,7 @@ class AuthController {
 
   @PostMapping("/register")
   @ResponseStatus(CREATED)
-  IdentityService.UserView register(@Valid @RequestBody Credentials body) {
+  IdentityService.Registration register(@Valid @RequestBody Credentials body) {
     return service.register(body);
   }
 

@@ -16,12 +16,19 @@ class IdentityTest {
   void publicRegistrationHashesPasswordNormalizesEmailAndAssignsCustomer() {
     var repo = mock(IdentityRepository.class);
     var encoder = new org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder(4);
-    var service =
-        new IdentityService(
-            repo, encoder, mock(org.springframework.security.oauth2.jwt.JwtEncoder.class));
+    when(repo.saveAndFlush(any(Identity.class))).thenAnswer(call -> {
+      Identity account = call.getArgument(0); account.id = 19L; return account;
+    });
+    var signer = mock(org.springframework.security.oauth2.jwt.JwtEncoder.class);
+    var jwt = mock(org.springframework.security.oauth2.jwt.Jwt.class);
+    when(jwt.getTokenValue()).thenReturn("signed-test-token");
+    when(signer.encode(any())).thenReturn(jwt);
+    var service = new IdentityService(repo, encoder, signer);
     var input = new Credentials("A@EXAMPLE.TEST", "fictional-password");
     var view = service.register(input);
     assertEquals("CUSTOMER", view.role());
+    assertEquals("signed-test-token", view.accessToken());
+    assertEquals(1800, view.expiresIn());
     assertEquals("a@example.test", view.email());
     var captor = org.mockito.ArgumentCaptor.forClass(Identity.class);
     verify(repo).saveAndFlush(captor.capture());

@@ -30,9 +30,13 @@ class IdentityService {
 
   record Session(String accessToken, String role, long expiresIn) {}
 
+  record Registration(Long id, String email, String role, String accessToken, long expiresIn) {}
+
   @Transactional
-  UserView register(Credentials input) {
-    return create(input, "CUSTOMER");
+  Registration register(Credentials input) {
+    var user = create(input, "CUSTOMER");
+    var session = issue(user.id(), user.role());
+    return new Registration(user.id(), user.email(), user.role(), session.accessToken(), session.expiresIn());
   }
 
   @Transactional
@@ -67,20 +71,24 @@ class IdentityService {
                     x.accountStatus.equals("ACTIVE")
                         && passwords.matches(input.password(), x.passwordHash))
             .orElseThrow(() -> new ResponseStatusException(UNAUTHORIZED, "Invalid credentials"));
+    return issue(u.id, u.role);
+  }
+
+  private Session issue(Long id, String role) {
     var now = Instant.now();
     var claims =
         org.springframework.security.oauth2.jwt.JwtClaimsSet.builder()
-            .subject(u.id.toString())
+            .subject(id.toString())
             .issuer("loanflow-auth")
             .issuedAt(now)
             .expiresAt(now.plusSeconds(1800))
-            .claim("scope", u.role)
+            .claim("scope", role)
             .build();
     return new Session(
         encoder
             .encode(org.springframework.security.oauth2.jwt.JwtEncoderParameters.from(claims))
             .getTokenValue(),
-        u.role,
+        role,
         1800);
   }
 }

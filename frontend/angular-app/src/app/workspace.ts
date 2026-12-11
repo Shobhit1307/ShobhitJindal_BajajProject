@@ -1,6 +1,8 @@
 import { Component, inject } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { FormBuilder, ReactiveFormsModule, Validators as V } from '@angular/forms';
+import { catchError, of, throwError } from 'rxjs';
+import { HttpErrorResponse } from '@angular/common/http';
 import { Application, History, Installment, Loan, Payment, Profile, Screen } from './api';
 
 @Component({
@@ -26,7 +28,7 @@ import { Application, History, Installment, Loan, Payment, Profile, Screen } fro
     <div class="actions">
       <a class="button" routerLink="/applications">Open applications</a>
       @if (customer) {
-        <a routerLink="/products">Browse loans →</a><a routerLink="/profile">Complete profile →</a>
+        <a routerLink="/products">Browse loans →</a><a routerLink="/profile">View profile →</a>
       }
     </div>`,
 })
@@ -50,22 +52,60 @@ export class Dashboard extends Screen {
   }
 }
 @Component({
-  imports: [ReactiveFormsModule],
+  imports: [ReactiveFormsModule, RouterLink],
   template: ` <small>CUSTOMER / PROFILE</small>
-    <h1>Your profile</h1>
-    <p>Enter fictional details only. The application uses your current profile when you submit.</p>
+    <h1>{{ existing ? 'Your profile' : 'Complete your profile' }}</h1>
+    <p>Use fictional details. Complete all required fields before applying for a loan.</p>
     <form class="formcard" [formGroup]="form" (ngSubmit)="save()">
-      <div class="formgrid">
-        @for (f of fields; track f.key) {
-          <label>{{ f.label }}<input [type]="f.type" [formControlName]="f.key" /></label>
-        }
-      </div>
-      <button [disabled]="form.invalid || busy">Save profile</button>
+      <small>* Required fields</small>
+      <fieldset disabled [disabled]="!interactive() || !loaded || busy" class="form-fields">
+        <div class="formgrid">
+          @for (f of fields; track f.key) {
+            <label
+              ><span>{{ f.label }}<i class="required-mark" aria-hidden="true"></i></span>
+              @if (f.key === 'employmentType') {
+                <select required formControlName="employmentType">
+                  <option value="" disabled>Select employment type</option>
+                  @for (option of employmentOptions; track option) {
+                    <option [value]="option">{{ option }}</option>
+                  }
+                </select>
+              } @else {
+                <input
+                  required
+                  [type]="f.type"
+                  [formControlName]="f.key"
+                  [attr.step]="f.key === 'monthlyIncome' ? '0.01' : null"
+                />
+              }
+            </label>
+          }
+        </div>
+        <button [disabled]="form.invalid || busy">Save profile</button>
+      </fieldset>
     </form>
-    <p role="status">{{ busy ? 'Loading…' : notice }}</p>
+    <p role="status">{{ busy ? 'Please wait…' : notice }}</p>
+    @if (existing) {
+      <a class="button" routerLink="/products">Continue to catalogue →</a>
+    }
+    @if (!busy && !loaded && error) {
+      <button (click)="loadProfile()">Retry loading profile</button>
+    }
     <p role="alert">{{ error }}</p>`,
 })
 export class ProfilePage extends Screen {
+  loaded = false;
+  existing = false;
+  employmentOptions = [
+    'Full-time',
+    'Part-time',
+    'Self-employed',
+    'Contract',
+    'Student',
+    'Retired',
+    'Not employed',
+    'Other',
+  ];
   fields = [
     ['firstName', 'First name', 'text'],
     ['lastName', 'Last name', 'text'],
@@ -91,13 +131,32 @@ export class ProfilePage extends Screen {
     monthlyIncome: [0, [V.required, V.min(0.01)]],
   });
   ngOnInit() {
-    this.run(this.api.get<Profile>('/customers/me'), (v) => this.form.patchValue(v));
+    this.loadProfile();
+  }
+  loadProfile() {
+    this.run(
+      this.api
+        .get<Profile>('/customers/me')
+        .pipe(
+          catchError((e: HttpErrorResponse) => (e.status === 404 ? of(null) : throwError(() => e))),
+        ),
+      (v) => {
+        this.loaded = true;
+        this.existing = v !== null;
+        if (v) {
+          if (!this.employmentOptions.includes(v.employmentType))
+            this.employmentOptions.push(v.employmentType);
+          this.form.patchValue(v);
+        }
+      },
+    );
   }
   save() {
-    this.run(
-      this.api.put('/customers/me', this.form.getRawValue()),
-      () => (this.notice = 'Profile saved. You can now apply for a loan.'),
-    );
+    if (!this.loaded || this.busy || this.form.invalid) return;
+    this.run(this.api.put('/customers/me', this.form.getRawValue()), () => {
+      this.existing = true;
+      this.notice = 'Profile saved. You can now apply for a loan.';
+    });
   }
 }
 @Component({
@@ -201,8 +260,8 @@ export class Cases extends Screen {
           <small>DECISION HISTORY</small>
           @for (h of history; track h.id) {
             <p>
-              <b>{{ label(h.status) }}</b
-              ><br />{{ h.createdAt }} UTC · Actor #{{ h.actorId }}<br />{{ h.remarks }}
+              <b>{{ label(h.status) }}</b><br />{{ h.createdAt }} UTC · Actor #{{ h.actorId
+              }}<br />{{ h.remarks }}
             </p>
           }
         </article>
@@ -216,6 +275,7 @@ export class Cases extends Screen {
             <label
               >Decision remarks<textarea [formControl]="remarks" maxlength="500"></textarea>
             </label>
+            <small>Remarks are required for rejection and optional for approval.</small>
             <div class="actions">
               <button [disabled]="busy" (click)="act('approve')">Approve application</button
               ><button

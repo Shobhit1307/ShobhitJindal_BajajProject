@@ -18,6 +18,8 @@ class GatewaySecurity {
                     .permitAll()
                     .pathMatchers(HttpMethod.POST, "/api/v1/auth/register", "/api/v1/auth/login")
                     .permitAll()
+                    .pathMatchers(HttpMethod.GET, "/api/v1/admin/monitoring")
+                    .hasAuthority("SCOPE_ADMIN")
                     .pathMatchers(HttpMethod.POST, "/api/v1/auth/officers")
                     .hasAuthority("SCOPE_ADMIN")
                     .pathMatchers(
