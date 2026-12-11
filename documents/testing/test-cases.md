@@ -3,8 +3,8 @@ The local Compose stack must be running with seeded products and generated staff
 
 | ID | Scenario and precondition | Steps and input | Expected | Observed status and evidence |
 |---|---|---|---|---|
-| UNIT-01 | Business rules with Java 21 | Run ./mvnw test | Eleven tests pass across identity, catalogue, eligibility, lifecycle, EMI and payment validation | Passed, Maven Surefire summary |
-| WEB-01 | Client forms, guard and HTTP service | Run npm test -- --watch=false | Invalid fields blocked, protected route redirects, token attached only to API | Passed, four Vitest assertions groups |
+| UNIT-01 | Business rules with Java 21 | Run ./mvnw test | Domain and monitoring tests pass | Passed, 13 current JUnit tests in the Maven Surefire summary |
+| WEB-01 | Client forms, guard and HTTP service | Run npm test -- --watch=false | Invalid fields blocked, protected route redirects, token attached only to API | Passed, latest Vitest run has five tests including the officer form |
 | API-01 | Role and uniqueness | Register with role property, register valid customer twice, login all roles | Invalid role property 400, CUSTOMER 201, duplicate 409, logins issue tokens | Passed, verify.py |
 | API-02 | Profile and authorization | Submit before profile, try negative income, save same profile twice, request staff list as customer | 422, 400, same profile ID, 403 | Passed, verify.py |
 | API-03 | Product and case safeguards | Create and deactivate a test product, filter and delete; submit with another product and delete it; attempt approve before review | Unused deletion 204, referenced deletion and illegal transition 409 | Passed, verify.py |

@@ -8,7 +8,7 @@ Use only fictional information. No real money moves. All screens are reachable f
 4. Sign out and sign in as **officer@example.test**. Open **Applications**, search for **Mira Demo**, filter by **submitted**, then open the Learning Forward case for ₹36,000 over 12 months. Choose **Start review**. Enter “Fictional profile and product limits checked.” Click **Approve application** and confirm. Verify the history ends in approved. A pending activation can be retried from the same case.
 5. Return as Mira. **Loans** now includes the education account. Open the schedule to see its installments. Create a new case from the catalogue if a previous run has already reviewed the seeded one.
 6. Sign in as **admin@example.test**. Open **Products** and create a fictional product with code **DEMO_TRIAL_01**, name **Weekend Course**, category **Education Loan**, description **Illustrative short course**, rate **6**, amount limits **10000–50000**, tenure limits **3–12**, and active checked. Find it in the public catalogue. Return to **Products**, edit the rate to **7**, then delete it while unused. Choose a fresh code if you repeat this step.
-7. Show the [registry](http://127.0.0.1:8761), [Prometheus targets](http://127.0.0.1:9090/targets) and [Grafana dashboard](http://127.0.0.1:3000/d/loanflow/loanflow-operations). Grafana uses username `admin` and the local `GRAFANA_PASSWORD` from .env.
+7. Open **Admin profile → Refresh status** in the portal to see the current monitoring snapshot. For operator tools, show the [registry](http://127.0.0.1:8761), [Prometheus targets](http://127.0.0.1:9090/targets) and [Grafana dashboard](http://127.0.0.1:3000/d/loanflow/loanflow-operations). Grafana uses username `admin` and the local `GRAFANA_PASSWORD` from .env.
 
 ## Hire and test a new loan officer
 1. Sign in as admin@example.test with the local administrator password. Choose **Officers**.
@@ -18,7 +18,7 @@ Use only fictional information. No real money moves. All screens are reachable f
 5. Each account requires a unique email. Using an existing customer or officer email leaves that account unchanged. Public registration continues to create customers only.
 
 ## Start with a new customer instead
-Register an unused address such as **ravi.training01@example.test** and choose a fictional password of at least 10 characters. Sign in and save this profile.
+Register an unused address such as **ravi.training01@example.test** and choose a fictional password of at least 10 characters. Registration signs you in and opens profile completion. Fill the required fields and save this profile.
 
 | Field | Example |
 |---|---|
@@ -27,7 +27,7 @@ Register an unused address such as **ravi.training01@example.test** and choose a
 | Phone | 9000011111 |
 | Address | 12 Example Lane |
 | City, state, postal code | Pune, Maharashtra, 411001 |
-| Employment, monthly income | Salaried, ₹80,000 |
+| Employment, monthly income | Full-time, ₹80,000 |
 
 Choose **Catalogue → Everyday Personal → Explore terms**. Enter ₹30,000 and 3 months, then select **Calculate estimate**. At the seeded 12% annual rate the estimate is **₹10,200.66**. Submit the application and approve it as the officer. Return as the customer and pay once. The first payment has ₹300.00 interest and ₹9,900.66 principal, leaving **₹20,099.34** outstanding. The final installment is ₹10,200.67.
 

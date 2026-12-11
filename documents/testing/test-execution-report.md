@@ -1,4 +1,8 @@
 # Test execution report
+## Final polish verification — 11 December 2026
+On the current source, `./mvnw -B -ntp package` packaged all seven Java services and passed **13 JUnit tests** with zero failures, errors or skips. The gateway suite includes two monitoring-summary tests. `npm run build` completed the Angular production build (350.87 kB initial bundle). The latest available Angular unit run on this source passed **5 of 5** tests. Compose configuration validated with the Prometheus host mapping restored. The final pass did not restart containers, regenerate screenshots or repeat browser, Newman or fresh-clone suites.
+
+## Historical workflow evidence
 Executed on macOS ARM64 with Java 21, Angular 21 and Docker Desktop. All customer information, payments and receipts in the evidence are fictional.
 
 | Verification | Observed result | Reproduce |
@@ -16,11 +20,11 @@ Executed on macOS ARM64 with Java 21, Angular 21 and Docker Desktop. All custome
 
 The first restart uncovered an Nginx cached address and a 502 from the portal. Nginx now refreshes Docker DNS. A cold-start check also exposed a 503 before Feign discovery warmed up; the gateway and application health indicators now check their required targets. Fast automated form entry exposed a registration initialization race. The final handoff records the targeted regression results below.
 
-The submission has not been pushed to GitHub. Verification of a remote clone follows explicit push approval. The original handbook, credentials and raw local test data are excluded from the repository.
+The submission has not been pushed to GitHub. The participant will publish manually and verify a remote clone afterward. The original handbook, credentials and raw local test data are excluded from the repository.
 
 After the form fix, the affected three-role Chrome workflow passed in 6.9 seconds, including an assertion that the first email entry remained intact. The saved profile, queue, approved case and payment receipt are included in the screenshot inventory. The mobile and live Grafana checks were already passing.
 
-**Clean local checkout passed.** Commit `038a998` was cloned with no working-tree files copied. The clone generated its own RSA keys and credentials and started all eleven Compose components on separate loopback ports and fresh volumes. The API runner verified the complete repayment journey and the portal proxy returned the catalogue. The isolated containers were stopped afterwards. The original demo stack remains available. The final documentation and screenshot-only handoff follows this application revision.
+**Clean local checkout passed.** Commit `038a998` was cloned with no working-tree files copied. The clone generated its own RSA keys and credentials and started all eleven Compose components on separate loopback ports and fresh volumes. The API runner verified the complete repayment journey and the portal proxy returned the catalogue. The isolated containers were stopped afterwards. The original demo stack remains available. This establishes reproducibility for that revision. Subsequent onboarding and monitoring changes did not receive a fresh-clone run in this pass.
 
 The host-side Maven build, npm build and tests were exercised. The optional all-host seven-JVM launch sequence and AMD64 deployment were not separately exercised. The verified reviewer path is Docker Compose on ARM64.
 

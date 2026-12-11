@@ -12,7 +12,7 @@ From the repository root, with Docker Desktop, Docker Compose, OpenSSL and Pytho
 docker compose up --build -d --wait
 python3 scripts/seed-demo.py
 ```
-Open **[the portal](http://127.0.0.1:4200)**. Read the three local sign-ins in `.local/demo-accounts.txt`. For a five-minute customer, officer and admin demonstration, follow the [UI walkthrough and example data](documents/demo-guide.md). On first startup, allow Eureka time to populate its client caches. To stop, run `docker compose down`. This preserves application data.
+Start with the [submission checklist](documents/submission-checklist.md) for evidence and outstanding reviewer actions. Open **[the portal](http://127.0.0.1:4200)**. Read the three local sign-ins in `.local/demo-accounts.txt`. For a five-minute customer, officer and admin demonstration, follow the [UI walkthrough and example data](documents/demo-guide.md). On first startup, allow Eureka time to populate its client caches. To stop, run `docker compose down`. This preserves application data.
 
 | Role | Demo sign-in | What to try |
 |---|---|---|
@@ -65,7 +65,7 @@ For local development, start MySQL with the [development override](compose.dev.y
 | frontend/angular-app/ | Standalone Angular pages, API service, role guard, unit and browser tests |
 | database/, monitoring/, scripts/ | SQL and users, telemetry provisioning, setup, demo data and verification |
 | postman/ | [Collection with positive and negative requests](postman/LoanFlow.postman_collection.json) |
-| documents/requirements/ | [Scope](documents/requirements/project-overview.md) and [traceability](documents/requirements/requirements-traceability-matrix.md) |
+| documents/requirements/ | [Project overview](documents/requirements/project-overview.md), [SRS](documents/requirements/software-requirements-specification.md) and [traceability](documents/requirements/requirements-traceability-matrix.md) |
 | documents/architecture/, documents/adr/ | [Design](documents/architecture/high-level-design.md), [class and transaction boundaries](documents/architecture/low-level-design.md), [service diagram](documents/architecture/architecture-diagram.md), [sequences](documents/architecture/sequence-diagrams.md) and [decisions](documents/adr/decisions.md) |
 | documents/database/, documents/api/ | [Data design](documents/database/database-design.md), [ER diagram](documents/database/er-diagram.md), [dictionary](documents/database/data-dictionary.md) and API contracts |
 | documents/testing/, documents/screenshots/ | [Strategy](documents/testing/test-strategy.md), [cases](documents/testing/test-cases.md), [execution evidence](documents/testing/test-execution-report.md) and [screenshots](documents/screenshots/README.md) |
@@ -74,4 +74,4 @@ For local development, start MySQL with the [development override](compose.dev.y
 
 ## Limitations, authorship and acknowledgements
 The participant is Shobhit Jindal. This is an individual training submission. Codex assisted with design, implementation, tests, documentation and screenshot capture. Angular CLI generated the initial workspace and Apache Maven supplied the wrapper. The participant should review the code, explain the design decisions and verify the submission personally. Acknowledgements to the Spring, Angular, MySQL, Docker, Prometheus and Grafana communities.
-See [known limitations](documents/known-limitations.md). A sensible future improvement is upgrading the Spring baseline and expanding the test matrix across platforms. Production lending, real payment processing and credit scoring are outside scope.
+New customers are signed in on registration and directed to profile completion. Administrators can open **Admin profile** for a live monitoring summary. The standalone Prometheus UI is bound to localhost and has no LoanFlow login. See [known limitations](documents/known-limitations.md). A sensible future improvement is upgrading the Spring baseline and expanding the test matrix across platforms. Production lending, real payment processing and credit scoring are outside scope.

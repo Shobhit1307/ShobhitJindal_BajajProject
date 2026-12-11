@@ -13,7 +13,7 @@ The route source is backend/api-gateway/src/main/resources/application.propertie
 
 | Method | Suffix | Role | Purpose | Success | Body or query fields | Response |
 |---|---|---|---|---|---|---|
-| POST | /auth/register | Public | Create a CUSTOMER identity | 201 | email, password | id, email, role |
+| POST | /auth/register | Public | Create and immediately sign in a CUSTOMER | 201 | email, password | id, email, role, accessToken, expiresIn |
 | POST | /auth/officers | Admin | Create an active loan officer with an unused email | 201 | email, password | id, email, role |
 | POST | /auth/login | Public | Open a session | 200 | email, password | accessToken, role, expiresIn |
 | GET | /customers/me | Customer | Read own profile | 200 | — | ProfileView |
@@ -37,6 +37,17 @@ The route source is backend/api-gateway/src/main/resources/application.propertie
 | GET | /loans | Customer | List own accounts | 200 | — | LoanView[] |
 | GET | /loans/{id} | Customer | Read schedule and payments | 200 | — | loan, installments[], payments[] |
 | POST | /loans/{id}/payments | Customer | Pay next installment in full | 200 | installmentId, amount, idempotencyKey | PaymentView |
+
+The gateway itself handles **GET /api/v1/admin/monitoring** for ADMIN. It returns checkedAt, Prometheus reachability and per-service scrape status, and Grafana health. This local controller does not add a sixth business route. The snapshot is not cached. An upstream timeout is reported as unavailable rather than a healthy response for that tool.
+
+Registration and login tokens both use a 1,800-second lifetime. Example registration request and abbreviated success response:
+```json
+{"email":"review-demo@example.test","password":"FictionalDemo123!"}
+```
+```json
+{"id":42,"email":"review-demo@example.test","role":"CUSTOMER","accessToken":"<signed JWT>","expiresIn":1800}
+```
+**POST /api/v1/auth/officers** accepts the same two input fields from an authenticated admin. Its 201 response contains the new officer's ID, email and role. Existing emails return 409. The officer signs in separately.
 
 ## Internal service calls
 The sole Feign caller is loan-application-service. Each interface has a discovery name and no URL. The interceptor adds X-Service-Token from the local environment and propagates X-Correlation-Id when available. The receiver checks the credential before performing a lookup or mutation. These paths are private to the service network.

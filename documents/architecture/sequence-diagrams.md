@@ -5,8 +5,8 @@
 sequenceDiagram
     Browser->>Auth: POST register through gateway
     Auth->>Auth: Hash password and commit CUSTOMER identity
-    Browser->>Auth: POST login
-    Auth-->>Browser: Signed JWT
+    Auth-->>Browser: 201 with customer ID, role and signed JWT
+    Browser->>Browser: Save session and open profile completion
     Browser->>Customer: PUT customers/me with JWT
     Customer->>Customer: Upsert profile for signed subject
 ```

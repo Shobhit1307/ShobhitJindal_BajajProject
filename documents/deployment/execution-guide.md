@@ -1,5 +1,5 @@
 # Run LoanFlow
-Start in the repository root. Docker Desktop with Compose v2 or later, a POSIX shell and OpenSSL are required for the container workflow. Python 3 runs the supplied verification and demo scripts. The optional host build requires Java 21, Node 24 and npm 11. The Maven wrapper downloads the pinned distribution on first use. Allow adequate memory for seven JVMs, MySQL and the frontend build.
+Start in the repository root. Docker Desktop with Compose v2 or later, Bash and OpenSSL are required for the container workflow. Python 3 runs the supplied verification and demo scripts. The optional host build requires Java 21, Node 24 and npm 11. With only Docker MySQL running in host-development mode, the monitoring summary requires separately available Prometheus and Grafana instances. The full Compose setup supplies both. The Maven wrapper downloads the pinned distribution on first use. Allow adequate memory for seven JVMs, MySQL and the frontend build.
 
 ## From a checkout
 After the repository has been published, clone it with `git clone https://github.com/Shobhit1307/ShobhitJindal_BajajProject.git`, then `cd ShobhitJindal_BajajProject`. The current local checkout can be used directly.
