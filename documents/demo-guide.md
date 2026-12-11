@@ -10,6 +10,13 @@ Use only fictional information. No real money moves. All screens are reachable f
 6. Sign in as **admin@example.test**. Open **Products** and create a fictional product with code **DEMO_TRIAL_01**, name **Weekend Course**, category **Education Loan**, description **Illustrative short course**, rate **6**, amount limits **10000–50000**, tenure limits **3–12**, and active checked. Find it in the public catalogue. Return to **Products**, edit the rate to **7**, then delete it while unused. Choose a fresh code if you repeat this step.
 7. Show the [registry](http://127.0.0.1:8761), [Prometheus targets](http://127.0.0.1:9090/targets) and [Grafana dashboard](http://127.0.0.1:3000/d/loanflow/loanflow-operations). Grafana uses username `admin` and the local `GRAFANA_PASSWORD` from .env.
 
+## Hire and test a new loan officer
+1. Sign in as admin@example.test with the local administrator password. Choose **Officers**.
+2. Enter an unused fictional email such as **reviewer02@example.test** and a new password of 10–72 characters (at most 72 UTF-8 bytes). Confirm the same password and select **Create officer**.
+3. Wait for the creation confirmation, then sign out. Use the officer email as the login ID and the password you just chose. The password cannot be retrieved from the confirmation screen.
+4. Open **Applications**, filter for **submitted**, and open your test case. Choose **Start review**, enter remarks and approve. Use a second submitted case to try rejection. Check the decision history for the officer's actor ID. The officer has no access to the staff creation form.
+5. Each account requires a unique email. Using an existing customer or officer email leaves that account unchanged. Public registration continues to create customers only.
+
 ## Start with a new customer instead
 Register an unused address such as **ravi.training01@example.test** and choose a fictional password of at least 10 characters. Sign in and save this profile.
 

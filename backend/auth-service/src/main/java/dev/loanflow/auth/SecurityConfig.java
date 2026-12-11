@@ -22,6 +22,8 @@ class SecurityConfig {
                     .permitAll()
                     .requestMatchers(HttpMethod.POST, "/api/v1/auth/login", "/api/v1/auth/register")
                     .permitAll()
+                    .requestMatchers(HttpMethod.POST, "/api/v1/auth/officers")
+                    .hasAuthority("SCOPE_ADMIN")
                     .anyRequest()
                     .authenticated())
         .oauth2ResourceServer(o -> o.jwt(withDefaults()))

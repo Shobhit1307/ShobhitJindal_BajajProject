@@ -170,3 +170,69 @@ export class Customers extends Screen {
     );
   }
 }
+
+@Component({
+  imports: [ReactiveFormsModule],
+  template: `
+    <small>ADMIN / STAFF</small>
+    <h1>Add a loan officer</h1>
+    <p>The officer will use this email and password to sign in and review applications.</p>
+    <form class="formcard narrow" [formGroup]="form" (ngSubmit)="create()">
+      <fieldset disabled [disabled]="!interactive()" style="display: contents">
+        <label
+          >Officer email<input
+            type="email"
+            formControlName="email"
+            autocomplete="off"
+            maxlength="254"
+        /></label>
+        <label
+          >Password<input
+            type="password"
+            formControlName="password"
+            autocomplete="new-password"
+            maxlength="72"
+        /></label>
+        <small>Use 10–72 characters, up to 72 UTF-8 bytes.</small>
+        <label
+          >Confirm password<input
+            type="password"
+            formControlName="confirmation"
+            autocomplete="new-password"
+            maxlength="72"
+        /></label>
+        @if (form.controls.confirmation.touched && form.hasError('mismatch')) {
+          <span role="alert">The passwords must match.</span>
+        }
+        <button [disabled]="busy || form.invalid">
+          {{ busy ? 'Creating…' : 'Create officer' }}
+        </button>
+      </fieldset>
+    </form>
+    <p role="status">{{ notice }}</p>
+    <p role="alert">{{ error }}</p>
+  `,
+})
+export class Officers extends Screen {
+  form = inject(FormBuilder).nonNullable.group(
+    {
+      email: ['', [V.required, V.email, V.maxLength(254)]],
+      password: ['', [V.required, V.minLength(10), V.maxLength(72)]],
+      confirmation: ['', V.required],
+    },
+    {
+      validators: (group) =>
+        group.get('password')?.value === group.get('confirmation')?.value
+          ? null
+          : { mismatch: true },
+    },
+  );
+  create() {
+    if (this.busy || this.form.invalid) return;
+    const { email, password } = this.form.getRawValue();
+    this.run(this.api.post<{ email: string }>('/auth/officers', { email, password }), (officer) => {
+      this.form.reset();
+      this.notice = 'Officer account created. ' + officer.email + ' can now sign in.';
+    });
+  }
+}

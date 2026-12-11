@@ -11,3 +11,4 @@ These images contain only fictional data. The browser reads the real Nginx → g
 | Provisioned Grafana dashboard with live series | [Monitoring](grafana.png) |
 | Customer profile with fictional data | [Customer profile](customer-profile.png) |
 | Officer application queue | [Application queue](officer-queue.png) |
+| Administrator creates a loan officer | [Officer creation confirmation](admin-add-officer.png) |

@@ -18,7 +18,7 @@ Open **[the portal](http://127.0.0.1:4200)**. Read the three local sign-ins in `
 |---|---|---|
 | Customer | mira.demo@example.test | Profile, EMI estimate, applications, active loan schedule and simulated payments |
 | Loan officer | officer@example.test | Filter the queue, review snapshots, approve or reject with remarks, retry a pending activation |
-| Administrator | admin@example.test | Catalogue CRUD, activate/deactivate, view customer summaries and application statistics |
+| Administrator | admin@example.test | Create loan officers, manage products, view customer summaries and application statistics |
 
 ## Architecture and ports
 | Component | Port | Responsibility |

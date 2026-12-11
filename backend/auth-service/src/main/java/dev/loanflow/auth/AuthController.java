@@ -24,6 +24,12 @@ class AuthController {
     return service.register(body);
   }
 
+  @PostMapping("/officers")
+  @ResponseStatus(CREATED)
+  IdentityService.UserView createOfficer(@Valid @RequestBody Credentials body) {
+    return service.createOfficer(body);
+  }
+
   @PostMapping("/login")
   IdentityService.Session login(@Valid @RequestBody Credentials body) {
     return service.login(body);

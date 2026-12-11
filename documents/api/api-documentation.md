@@ -14,6 +14,7 @@ The route source is backend/api-gateway/src/main/resources/application.propertie
 | Method | Suffix | Role | Purpose | Success | Body or query fields | Response |
 |---|---|---|---|---|---|---|
 | POST | /auth/register | Public | Create a CUSTOMER identity | 201 | email, password | id, email, role |
+| POST | /auth/officers | Admin | Create an active loan officer with an unused email | 201 | email, password | id, email, role |
 | POST | /auth/login | Public | Open a session | 200 | email, password | accessToken, role, expiresIn |
 | GET | /customers/me | Customer | Read own profile | 200 | — | ProfileView |
 | PUT | /customers/me | Customer | Create or update own profile | 200 | ProfileInput | ProfileView |

@@ -35,6 +35,11 @@ class IdentityService {
     return create(input, "CUSTOMER");
   }
 
+  @Transactional
+  UserView createOfficer(Credentials input) {
+    return create(input, "LOAN_OFFICER");
+  }
+
   private UserView create(Credentials input, String role) {
     if (input.password().getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72)
       throw new ResponseStatusException(BAD_REQUEST, "Password exceeds 72 UTF-8 bytes");

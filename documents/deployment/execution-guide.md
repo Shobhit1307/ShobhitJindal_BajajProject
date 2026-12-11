@@ -14,7 +14,7 @@ python3 scripts/seed-demo.py
 ```
 MySQL executes the user, schema and sample SQL scripts on a fresh named volume. Registry and MySQL start before services that depend on them. Eureka clients can take another minute to discover peers after container health turns green. The demo script waits for catalogue discovery.
 
-Open [LoanFlow](http://127.0.0.1:4200) and follow the [demo guide](../demo-guide.md). Local passwords reside in .env and the demo seed writes a private, readable .local/demo-accounts.txt. Setup preserves existing files. Staff provisioning runs on Auth startup only when the account is absent. Changing the environment later does not rotate existing database, staff or Grafana passwords.
+Open [LoanFlow](http://127.0.0.1:4200) and follow the [demo guide](../demo-guide.md). Local passwords reside in .env and the demo seed writes a private, readable .local/demo-accounts.txt. Setup preserves existing files. The initial demo staff accounts are provisioned on Auth startup only when absent. Admins can create additional officers in the portal under **Officers**. Changing the environment later does not rotate existing database, staff or Grafana passwords.
 
 ## Host development with Docker MySQL
 First stop the all-container stack to free the application ports. This preserves volumes.

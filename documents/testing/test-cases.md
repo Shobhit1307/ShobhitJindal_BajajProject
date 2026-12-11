@@ -21,3 +21,4 @@ The local Compose stack must be running with seeded products and generated staff
 | UI-03 | Grafana UI | Authenticate to Grafana, open provisioned dashboard | Chart canvas and service legend visible | Passed, grafana.png |
 | API-06 | Postman collection | Set local staff variables, run all 32 requests in order | All status assertions pass | Passed, Newman 6.2.1, 32/32 |
 | CLEAN-01 | Clean checkout | Clone locally, create separate secrets, start fresh stack on separate ports, run gateway workflow | All services ready, fresh schema, payment and portal proxy work | Passed on application revision 038a998 |
+| STAFF-01 | Admin hires an officer | Create an unused staff login, sign in, approve one case and reject another | Admin-only creation, no overwritten identity, both decisions attributed to the new officer | Passed, officer-onboarding.spec.ts and admin-add-officer.png |
