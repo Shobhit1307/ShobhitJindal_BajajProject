@@ -338,3 +338,98 @@ fieldset.form-fields {
   background: #fff0df;
   color: #794006;
 }
+
+/* LoanFlow visual system */
+:root {
+  --graphite: #14171c;
+  --charcoal: #272c35;
+  --platinum: #f1f3f6;
+  --indigo: #6366f1;
+  --navy: var(--graphite);
+  --teal: #4747ba;
+  --line: #d9dde5;
+  --shadow: 0 2px 4px #14171c05, 0 10px 30px -20px #272c3538;
+  color: var(--graphite);
+  background: var(--platinum);
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  font-variant-numeric: tabular-nums;
+}
+header {background: var(--graphite); border-color: #343944;}
+.top, main, footer {max-width: 1392px; padding-inline: clamp(16px,5vw,78px);}
+.top {padding-block: 15px;}
+.brand, .brand:hover {color: white; text-decoration: none; letter-spacing: -.055em;}
+.mark {background: linear-gradient(145deg,#8587ff,#5455d9); color: white; box-shadow: inset 0 1px #ffffff60;}
+nav {gap: 3px;}
+nav a, nav .plain {color: #d9dce6; border-radius: 8px; padding: 7px 10px; font-weight: 550;}
+nav a:hover, nav a.selected {background: #303542; color: white; text-decoration: none;}
+nav a.selected {box-shadow: inset 0 -2px #9295ff;}
+nav .plain {background: #272c35;}
+main {padding-top: clamp(24px,3.8vw,56px);}
+h1 {font-size: clamp(2.3rem,4vw,4.1rem); line-height: 1.04; letter-spacing: -.058em;}
+h2, h3 {letter-spacing: -.037em;}
+p {color: #535c6a; line-height: 1.62;}
+small {color: #4b4bad; letter-spacing: .09em;}
+.hero {
+  position: relative; isolation: isolate; overflow: hidden;
+  background: radial-gradient(ellipse at 86% 75%,#393b71,transparent 47%),linear-gradient(115deg,#14171c 25%,#272c35);
+  border: 1px solid #363b47; border-radius: 24px;
+  grid-template-columns: minmax(0,1.45fr) minmax(0,1fr);
+  padding: clamp(28px,5vw,72px); box-shadow: 0 14px 35px -23px #161727b3;
+}
+.hero::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background: repeating-radial-gradient(ellipse at 104% 132%,transparent 0 22px,#acafff21 23px,transparent 24px 34px);
+  mask-image: linear-gradient(105deg,transparent 22%,black 85%);
+}
+.hero h1 {font-size: clamp(2.7rem,5vw,5rem); margin-block: 22px 14px;}
+.hero em {font: italic 1.04em Georgia,serif; letter-spacing: -.06em; color: #c3c2ff;}
+.hero p {color: #d3d6e3;}
+.hero small, .journey li:before {color: #c1c2ff;}
+.journey {background: linear-gradient(130deg,#343847f2,#212432f2); border: 1px solid #565a72; box-shadow: 0 12px 32px #090b1229; padding: clamp(18px,2.6vw,36px);}
+.journey ol {margin: 14px 0 0;}
+.journey li {padding: 13px 0 13px 42px;}
+.journey li + li {border-top: 1px solid #ffffff1c;}
+.journey li:before {font: 600 .77rem/1.8 ui-monospace,monospace; top: 15px;}
+.journey span {color: #ccd0df;}
+.button, button {background: #504fc5; border-radius: 9px; box-shadow: inset 0 1px #ffffff24; transition: background .16s,transform .16s,box-shadow .16s;}
+.hero .button {color: #211e4e; background: #d4d3ff;}
+.button:hover, button:enabled:hover {background: #403eac; color: white; text-decoration: none; box-shadow: 0 4px 12px #26234d25;}
+.button:active, button:enabled:active {transform: translateY(1px);}
+button:disabled {background: #e4e6ed; color: #606677; opacity: 1; cursor: not-allowed;}
+.warning {background: #943e43;}
+button.warning:enabled:hover {background: #793037;}
+.plain {background: #eaebf7; color: #403f86;}
+nav .button {background: #5351c8; color: white;}
+.section-title {margin-top: clamp(32px,4vw,56px);}
+article, .panel, .formcard, .filters, .tablebox {box-shadow: var(--shadow);}
+article, .panel, .formcard {padding: clamp(20px,2.3vw,32px); border-radius: 16px;}
+.cards > article {border-top: 3px solid #a8a9de;}
+.cards > article:has(> small + h2:last-child) {
+  background: linear-gradient(118deg,#21252e,#313546); color: white;
+  border-color: #383e4b; border-top-color: #8e91ff;
+}
+.cards > article:has(> small + h2:last-child) small {color: #c4c6ff;}
+.cards > article > small + h2:last-child {font-size: clamp(1.8rem,3vw,3rem); overflow-wrap: anywhere;}
+.rate {display: block; border-top: 1px solid var(--line); padding-top: 14px; color: #403f9f; letter-spacing: -.045em;}
+.rate small {font-size: .75rem; letter-spacing: .015em;}
+.filters {background: #fafbfe;}
+.formcard.narrow {border-top: 4px solid var(--indigo);}
+input, select, textarea {background: #fbfcff; border-color: #adb4c3; border-radius: 8px; padding: 11px 12px; max-width: 100%;}
+input:focus, select:focus, textarea:focus, :is(button,a):focus-visible {outline: 3px solid #8183f8; outline-offset: 2px;}
+.formcard:has(input[formcontrolname="tenure"]) {border-top: 4px solid var(--indigo);}
+.formcard form + h2 {color: #403f9f; font-size: 2.25rem; border-top: 1px solid var(--line); padding-top: 16px;}
+th {background: var(--charcoal); color: #f1f3f6; white-space: nowrap;}
+tbody tr:nth-child(even) {background: #f8f9fc;}
+tbody tr:hover {background: #f0f0fc;}
+.badge {background: #ededfc; color: #45448a; font-weight: 650;}
+footer {color: #545c69;}
+@media(max-width:720px) {
+  .hero {grid-template-columns: minmax(0,1fr);}
+  .top {align-items: flex-start; flex-direction: column;}
+  nav {justify-content: flex-start; gap: 3px;}
+  nav a, nav .plain {padding: 6px 8px;}
+}
+@media(prefers-reduced-motion:reduce) {
+  .button, button {transition: none;}
+  .button:active, button:enabled:active {transform: none;}
+}

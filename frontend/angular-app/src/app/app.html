@@ -7,15 +7,15 @@
         <a routerLink="/dashboard" routerLinkActive="selected">Overview</a
         ><a routerLink="/applications" routerLinkActive="selected">Applications</a>
         @if (s.role === 'CUSTOMER') {
-          <a routerLink="/profile">Profile</a><a routerLink="/loans">Loans</a>
+          <a routerLink="/profile" routerLinkActive="selected">Profile</a><a routerLink="/loans" routerLinkActive="selected">Loans</a>
         }
         @if (s.role === 'ADMIN') {
-          <a routerLink="/manage">Products</a><a routerLink="/customers">Customers</a>
-          <a routerLink="/officers">Officers</a><a routerLink="/admin/profile">Admin profile</a>
+          <a routerLink="/manage" routerLinkActive="selected">Products</a><a routerLink="/customers" routerLinkActive="selected">Customers</a>
+          <a routerLink="/officers" routerLinkActive="selected">Officers</a><a routerLink="/admin/profile" routerLinkActive="selected">Admin profile</a>
         }
         <button class="plain" (click)="logout()">Sign out</button>
       } @else {
-        <a routerLink="/login">Sign in</a
+        <a routerLink="/login" routerLinkActive="selected">Sign in</a
         ><a class="button compact" routerLink="/register">Get started</a>
       }
     </nav>
